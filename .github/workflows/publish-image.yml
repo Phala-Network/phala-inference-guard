@@ -13,6 +13,8 @@ on:
 permissions:
   contents: read
   packages: write
+  id-token: write # keyless signing of the build provenance
+  attestations: write # store the provenance attestation
 
 concurrency:
   group: publish-${{ github.event.release.tag_name || inputs.tag }}
@@ -73,6 +75,7 @@ jobs:
           git show "${SMOKE_HELPER_COMMIT}:tools/smoke-production-image.py" > "$RUNNER_TEMP/pig-image-smoke.py"
           python3 "$RUNNER_TEMP/pig-image-smoke.py" --image pig-production-contract:local --expected-version "$RELEASE_TAG"
       - name: Publish the validated image
+        id: publish
         shell: bash
         run: |
           set -euo pipefail
@@ -81,3 +84,21 @@ jobs:
           docker tag pig-production-contract:local "$IMAGE_NAME:$revision_tag"
           docker push "$IMAGE_NAME:$RELEASE_TAG"
           docker push "$IMAGE_NAME:$revision_tag"
+          digest=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE_NAME:$RELEASE_TAG" |
+            sed -n "s|^$IMAGE_NAME@||p" | head -n 1)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "No registry digest for $IMAGE_NAME:$RELEASE_TAG" >&2; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "Published \`$IMAGE_NAME:$RELEASE_TAG@$digest\` from \`$SOURCE_REVISION\`" >> "$GITHUB_STEP_SUMMARY"
+      # The attestation names this workflow at the ref it ran on. Only a run on the release tag itself (a
+      # published Release, or a manual run started with that tag as its ref) describes the source that was
+      # built, so only that run attests. It is stored with the repository, not pushed to the registry, so the
+      # image's tags and digest are untouched. Verify with:
+      #   gh attestation verify oci://ghcr.io/phala-network/phala-inference-guard@<digest> \
+      #     -R Phala-Network/phala-inference-guard --deny-self-hosted-runners
+      - name: Attest the published image
+        if: github.ref == format('refs/tags/{0}', env.RELEASE_TAG)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.publish.outputs.digest }}
+          push-to-registry: false

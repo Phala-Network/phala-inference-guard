@@ -17,6 +17,15 @@ incompatible behavior solely to simplify branch lists.
    image. It refuses to overwrite an existing registry version. Read back and
    record the published digest, source commit, validation and known limitations
    in release notes. Deployment acceptance is a separate operation.
+   The same run attests the pushed digest's build provenance with its own
+   identity (`publish-image.yml` at the release tag); the attestation is stored
+   with the repository and leaves the registry untouched. Check it with
+   `gh attestation verify oci://ghcr.io/phala-network/phala-inference-guard@<digest> -R Phala-Network/phala-inference-guard --deny-self-hosted-runners`.
+
+A manual run attests only when it is started with the release tag as its ref
+(`gh workflow run publish-image.yml --ref <tag> -f tag=<tag>`). Started from
+`main`, it publishes the image without an attestation, because the attestation
+would name `main` rather than the source that was built.
 
 The manual publisher accepts an existing release tag and verifies that its
 GitHub Release is already published. A tag push alone never publishes an image.
