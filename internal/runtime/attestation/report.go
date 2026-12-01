@@ -97,6 +97,10 @@ func (s *Service) Generate(ctx context.Context, req ReportRequest) (map[string]a
 	if err != nil {
 		return nil, err
 	}
+	// signing_address and signing_public_key identify this PIG process; no
+	// private key exists for them (see SigningContext). The quote proves only
+	// that this TEE reported them, bound to the nonce and, from version 2, the
+	// TLS certificate.
 	attestation := map[string]any{
 		"signing_address":    signingContext.Address,
 		"signing_algo":       signingContext.Algo,
