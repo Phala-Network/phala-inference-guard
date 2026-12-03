@@ -22,10 +22,10 @@ incompatible behavior solely to simplify branch lists.
    with the repository and leaves the registry untouched. Check it with
    `gh attestation verify oci://ghcr.io/phala-network/phala-inference-guard@<digest> -R Phala-Network/phala-inference-guard --deny-self-hosted-runners`.
 
-A manual run attests only when it is started with the release tag as its ref
-(`gh workflow run publish-image.yml --ref <tag> -f tag=<tag>`). Started from
-`main`, it publishes the image without an attestation, because the attestation
-would name `main` rather than the source that was built.
+Every published image is attested. A manual run must be started with the
+release tag as its ref (`gh workflow run publish-image.yml --ref <tag> -f tag=<tag>`);
+started from any other ref it stops before building, because the attestation
+would not name the source that was built.
 
 The manual publisher accepts an existing release tag and verifies that its
 GitHub Release is already published. A tag push alone never publishes an image.
