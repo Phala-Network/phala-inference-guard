@@ -45,6 +45,9 @@ backend call.
 | `UPSTREAM_ERROR_CLASSIFICATION_ENABLED` | `true` | Bounded upstream error classification |
 
 Attestation variables do not alter admission policy.
+PIG obtains `GetQuote` and `Info` from the local dstack guest agent. Each call
+has a 20-second timeout so concurrent attestation requests queue instead of
+failing.
 
 Use `BACKEND_READINESS_PATH=/health` only for a backend that lacks `/ready`,
 such as older SGLang images. The override affects PIG `/readyz` and its
