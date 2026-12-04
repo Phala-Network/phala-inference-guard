@@ -145,7 +145,7 @@ func attachAdmissionReservation(ctx context.Context, reservation admissionReserv
 // The guest agent serializes quote generation, which takes about one second
 // per quote as observed on TDX GPU CVMs. Info also produces a quote, and every
 // attestation service on the CVM shares the agent, so 20 seconds per RPC lets
-// a burst of concurrent reports queue. The request context still bounds the wait.
+// a burst of concurrent reports queue. Client cancellation still ends the wait.
 const dstackRPCTimeout = 20 * time.Second
 
 func newAttestationService(cfg config) (*attestation.Service, error) {
