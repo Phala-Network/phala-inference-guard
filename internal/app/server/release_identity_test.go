@@ -8,11 +8,11 @@ import (
 	"testing"
 )
 
-func TestReleaseVersionIsAssignedV01242(t *testing.T) {
+func TestReleaseVersionIsAssignedV01243(t *testing.T) {
 	t.Parallel()
 
-	if version != "PIG-v0.12.42" {
-		t.Fatalf("runtime version = %q, want the assigned PIG-v0.12.42 identity", version)
+	if version != "PIG-v0.12.43" {
+		t.Fatalf("runtime version = %q, want the assigned PIG-v0.12.43 identity", version)
 	}
 }
 
