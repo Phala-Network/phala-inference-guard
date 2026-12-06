@@ -99,6 +99,23 @@ updates `tps_reference`, `window_concurrency`, `running_limit`, and
 startup values. See [configuration and API details](docs/ADVANCED.md) and
 [observability](docs/OBSERVABILITY.md) for authentication and failure semantics.
 
+`GET /v1/attestation/report` (query `nonce`, `signing_algo`, `version`) returns
+a TDX quote, NVIDIA evidence and dstack info. Its `signing_address`,
+`signing_public_key` and `signing_algo` (`ecdsa` or `ed25519`) are an
+identifier, not a signing key. At startup PIG generates one key pair per
+algorithm, keeps the public key and discards the private key. PIG signs no
+responses, and no signature can be made with this key. The identifier changes
+at every restart. The field names are kept for vllm-proxy format compatibility.
+
+The quote's `report_data` is 64 bytes. The last 32 bytes are the nonce. With
+`version=1`, the first 32 bytes are the identifier, zero-padded: a 20-byte
+ECDSA address or a 32-byte Ed25519 public key. With `version=2`, they are
+SHA-256 of the identifier followed by the SHA-256 SPKI fingerprint of the
+TLS certificate, which is returned as `tls_cert_fingerprint`. To tie responses
+to the TEE, verify a version 2 report and compare `tls_cert_fingerprint` with
+the certificate the endpoint serves; the identifier alone proves nothing about
+a response.
+
 Use `/readyz` for Router worker eligibility and container readiness, and
 `/healthz` for PIG liveness and diagnostic management backends. Readiness returns
 200 only while the admission controller has a valid, fresh backend observation

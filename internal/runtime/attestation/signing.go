@@ -15,6 +15,13 @@ const (
 	AlgoEd25519 = "ed25519"
 )
 
+// SigningContext is the per-algorithm identifier reported as signing_address,
+// signing_algo and signing_public_key in the attestation report. Despite the
+// names, it is not a signing key: the private key is discarded as soon as the
+// public key is derived, so PIG cannot sign anything with it and does not sign
+// responses. Address is a random identifier, fresh for each process, that
+// buildReportData binds into the TDX quote's report_data. The field names are
+// kept for wire compatibility with the vllm-proxy attestation format.
 type SigningContext struct {
 	Algo         string
 	Address      string
@@ -27,6 +34,8 @@ type Signers struct {
 	Ed25519 SigningContext
 }
 
+// NewSigners draws one random identifier per algorithm. Each private key is
+// generated only to derive the public key and is dropped before returning.
 func NewSigners() (Signers, error) {
 	ecdsaContext, err := newECDSAContext()
 	if err != nil {
@@ -50,6 +59,9 @@ func (s Signers) Context(algo string) (SigningContext, bool) {
 	}
 }
 
+// newECDSAContext returns an Ethereum-style address (Keccak-256 of the public
+// key, last 20 bytes) and the raw public key. The private key does not outlive
+// this function.
 func newECDSAContext() (SigningContext, error) {
 	privateKey, err := secp256k1.GeneratePrivateKey()
 	if err != nil {
@@ -72,6 +84,8 @@ func newECDSAContext() (SigningContext, error) {
 	}, nil
 }
 
+// newEd25519Context returns the public key as both address and public key.
+// The private key is discarded at generation.
 func newEd25519Context() (SigningContext, error) {
 	publicKey, _, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {
