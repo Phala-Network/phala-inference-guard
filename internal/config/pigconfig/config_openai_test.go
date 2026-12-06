@@ -22,8 +22,8 @@ func TestLoadOpenAIConfigDefaults(t *testing.T) {
 	if cfg.AttestationNVIDIACommandTimeout != 30*time.Second {
 		t.Fatalf("AttestationNVIDIACommandTimeout = %s, want 30s", cfg.AttestationNVIDIACommandTimeout)
 	}
-	if cfg.AttestationDstackTimeout != 30*time.Second {
-		t.Fatalf("AttestationDstackTimeout = %s, want 30s", cfg.AttestationDstackTimeout)
+	if cfg.AttestationDstackTimeout != 20*time.Second {
+		t.Fatalf("AttestationDstackTimeout = %s, want 20s", cfg.AttestationDstackTimeout)
 	}
 	if !cfg.AttestationRequireNVIDIAEvidence {
 		t.Fatalf("AttestationRequireNVIDIAEvidence = false, want true")

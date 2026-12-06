@@ -10,7 +10,7 @@ import (
 
 const (
 	defaultNVIDIACommandTimeoutSeconds = 30
-	defaultDstackTimeoutSeconds        = 30
+	defaultDstackTimeoutSeconds        = 20
 )
 
 func loadOpenAIConfig(cfg *Config) error {
