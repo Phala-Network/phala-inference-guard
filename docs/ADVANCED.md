@@ -46,6 +46,12 @@ backend call.
 
 Attestation variables do not alter admission policy.
 
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `ATTESTATION_DSTACK_TIMEOUT_SECONDS` | `30` | Dstack guest-agent request timeout for attestation, in integer seconds, must be positive |
+| `ATTESTATION_NVIDIA_COMMAND_TIMEOUT_SECONDS` | `30` | NVIDIA attestation command and payload timeout, in integer seconds, must be positive when attestation is enabled |
+| `ATTESTATION_REQUIRE_NVIDIA_EVIDENCE` | `true` | Require NVIDIA evidence in the attestation report |
+
 Use `BACKEND_READINESS_PATH=/health` only for a backend that lacks `/ready`,
 such as older SGLang images. The override affects PIG `/readyz` and its
 `/health` alias. The deadline remains one second by default. For an older

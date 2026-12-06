@@ -8,7 +8,10 @@ import (
 	"github.com/Phala-Network/phala-inference-guard/internal/infra/env"
 )
 
-const defaultNVIDIACommandTimeoutSeconds = 30
+const (
+	defaultNVIDIACommandTimeoutSeconds = 30
+	defaultDstackTimeoutSeconds        = 30
+)
 
 func loadOpenAIConfig(cfg *Config) error {
 	apiAuthEnabled, err := env.Bool("API_AUTH_ENABLED", cfg.Token != "")
@@ -24,6 +27,10 @@ func loadOpenAIConfig(cfg *Config) error {
 		return err
 	}
 	nvidiaCommandTimeoutSeconds, err := env.Int("ATTESTATION_NVIDIA_COMMAND_TIMEOUT_SECONDS", defaultNVIDIACommandTimeoutSeconds)
+	if err != nil {
+		return err
+	}
+	dstackTimeoutSeconds, err := env.Int("ATTESTATION_DSTACK_TIMEOUT_SECONDS", defaultDstackTimeoutSeconds)
 	if err != nil {
 		return err
 	}
@@ -45,6 +52,7 @@ func loadOpenAIConfig(cfg *Config) error {
 	cfg.AttestationNVIDIACommand = strings.TrimSpace(env.String("ATTESTATION_NVIDIA_COMMAND", ""))
 	cfg.AttestationNVIDIACommandArgs = env.CSV("ATTESTATION_NVIDIA_COMMAND_ARGS", "--nonce,{nonce},--arch,"+cfg.AttestationGPUArch)
 	cfg.AttestationNVIDIACommandTimeout = time.Duration(nvidiaCommandTimeoutSeconds) * time.Second
+	cfg.AttestationDstackTimeout = time.Duration(dstackTimeoutSeconds) * time.Second
 	cfg.AttestationRequireNVIDIAEvidence = requireNVIDIAEvidence
 	return nil
 }

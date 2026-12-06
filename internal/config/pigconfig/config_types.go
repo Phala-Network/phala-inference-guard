@@ -34,6 +34,7 @@ type Config struct {
 	AttestationNVIDIACommand         string
 	AttestationNVIDIACommandArgs     []string
 	AttestationNVIDIACommandTimeout  time.Duration
+	AttestationDstackTimeout         time.Duration
 	AttestationRequireNVIDIAEvidence bool
 
 	PredictiveAdmissionMode           string
