@@ -1,6 +1,9 @@
 package pigconfig
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestLoadOpenAIConfigDefaults(t *testing.T) {
 	cfg, err := Load()
@@ -16,8 +19,11 @@ func TestLoadOpenAIConfigDefaults(t *testing.T) {
 	if !cfg.AttestationEnabled {
 		t.Fatalf("AttestationEnabled = false, want true")
 	}
-	if cfg.AttestationNVIDIACommandTimeout <= 0 {
-		t.Fatalf("AttestationNVIDIACommandTimeout = %s, want > 0", cfg.AttestationNVIDIACommandTimeout)
+	if cfg.AttestationNVIDIACommandTimeout != 30*time.Second {
+		t.Fatalf("AttestationNVIDIACommandTimeout = %s, want 30s", cfg.AttestationNVIDIACommandTimeout)
+	}
+	if cfg.AttestationDstackTimeout != 20*time.Second {
+		t.Fatalf("AttestationDstackTimeout = %s, want 20s", cfg.AttestationDstackTimeout)
 	}
 	if !cfg.AttestationRequireNVIDIAEvidence {
 		t.Fatalf("AttestationRequireNVIDIAEvidence = false, want true")
@@ -33,6 +39,30 @@ func TestLoadOpenAIConfigDefaults(t *testing.T) {
 	}
 	if cfg.Upstream != "http://backend:8000" {
 		t.Fatalf("Upstream = %q, want http://backend:8000", cfg.Upstream)
+	}
+}
+
+func TestLoadOpenAIConfigParsesDstackTimeout(t *testing.T) {
+	t.Setenv("ATTESTATION_DSTACK_TIMEOUT_SECONDS", "17")
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load returned error: %v", err)
+	}
+	if cfg.AttestationDstackTimeout != 17*time.Second {
+		t.Fatalf("AttestationDstackTimeout = %s, want 17s", cfg.AttestationDstackTimeout)
+	}
+}
+
+func TestValidateRejectsNonPositiveDstackTimeout(t *testing.T) {
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load returned error: %v", err)
+	}
+	for _, timeout := range []time.Duration{0, -time.Second} {
+		cfg.AttestationDstackTimeout = timeout
+		if err := Validate(cfg); err == nil {
+			t.Fatalf("Validate accepted dstack timeout %s", timeout)
+		}
 	}
 }
 
