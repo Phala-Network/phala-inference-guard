@@ -25,6 +25,14 @@ func Validate(cfg Config) error {
 	if err := validateHTTPURL("PREDICTIVE_METRICS_URL", cfg.PredictiveMetricsURL); err != nil {
 		return err
 	}
+	if endpoint := cfg.PredictivePrefillMetricsURL; endpoint != "" {
+		if err := validateHTTPURL("PREDICTIVE_PREFILL_METRICS_URL", endpoint); err != nil {
+			return err
+		}
+		if endpoint == cfg.PredictiveMetricsURL || cfg.PredictiveRunningLimit <= 0 {
+			return fmt.Errorf("PREDICTIVE_PREFILL_METRICS_URL requires distinct decode metrics and a positive PREDICTIVE_RUNNING_LIMIT")
+		}
+	}
 	if cfg.APIAuthEnabled && cfg.Token == "" {
 		return fmt.Errorf("API_AUTH_ENABLED requires TOKEN")
 	}

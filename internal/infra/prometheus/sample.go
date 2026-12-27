@@ -29,6 +29,7 @@ var indexedAdmissionMetrics = metricNameSet(
 	"sglang:prefill_effective_tokens_total",
 	"sglang:num_retracted_requests_total",
 	"sglang:num_retracted_reqs",
+	prefillBootstrap, decodePrealloc, decodeTransfer,
 )
 
 var vllmAdmissionSignatures = []string{
@@ -67,7 +68,7 @@ func ParseSample(metricsText string) telemetry.Sample {
 	case hasVLLM:
 		sample = parseVLLMSample(index)
 	case hasSGLang:
-		sample = parseSGLangSample(index)
+		sample = parseSGLangSample(index, "unified")
 	}
 	applyRuntimeEpoch(index, &sample)
 	return sample

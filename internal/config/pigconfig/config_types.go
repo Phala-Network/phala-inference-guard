@@ -13,6 +13,7 @@ type Config struct {
 	BackendReadinessPath               string
 	BackendReadinessTimeout            time.Duration
 	PredictiveMetricsURL               string
+	PredictivePrefillMetricsURL        string
 	Token                              string
 	APIAuthEnabled                     bool
 	ProxyTimeout                       time.Duration

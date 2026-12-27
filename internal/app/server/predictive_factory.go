@@ -19,10 +19,11 @@ func newDefaultAdmissionServiceContext(ctx context.Context, cfg config) (admissi
 		return nil, err
 	}
 	startup, err := waitPredictiveBackendStartup(ctx, predictiveBackendStartupProbeConfig{
-		MetricsURL:     metricsURL,
-		StartupTimeout: cfg.PredictiveStartupProbeTimeout,
-		RequestTimeout: cfg.PredictiveMetricsRequestTimeout,
-		RetryInterval:  cfg.PredictiveObservationPollInterval,
+		MetricsURL:        metricsURL,
+		PrefillMetricsURL: cfg.PredictivePrefillMetricsURL,
+		StartupTimeout:    cfg.PredictiveStartupProbeTimeout,
+		RequestTimeout:    cfg.PredictiveMetricsRequestTimeout,
+		RetryInterval:     cfg.PredictiveObservationPollInterval,
 	})
 	if err != nil {
 		return nil, err
@@ -90,13 +91,14 @@ func newDefaultAdmissionServiceContext(ctx context.Context, cfg config) (admissi
 		return nil, err
 	}
 	observer, err := newAdmissionBackendObserver(admissionBackendObserverConfig{
-		BackendKind:     startup.BackendKind,
-		MetricsURL:      metricsURL,
-		RuntimeIdentity: startup.ModelIdentitySHA256,
-		PollInterval:    cfg.PredictiveObservationPollInterval,
-		MaximumAge:      cfg.PredictiveMaximumMetricsAge,
-		RequestTimeout:  cfg.PredictiveMetricsRequestTimeout,
-		Controller:      controller,
+		BackendKind:       startup.BackendKind,
+		MetricsURL:        metricsURL,
+		PrefillMetricsURL: cfg.PredictivePrefillMetricsURL,
+		RuntimeIdentity:   startup.ModelIdentitySHA256,
+		PollInterval:      cfg.PredictiveObservationPollInterval,
+		MaximumAge:        cfg.PredictiveMaximumMetricsAge,
+		RequestTimeout:    cfg.PredictiveMetricsRequestTimeout,
+		Controller:        controller,
 	})
 	if err != nil {
 		_ = runtime.Close()

@@ -67,8 +67,13 @@ and [release guidance](docs/RELEASING.md) for version selection.
   mode. `shadow` is available for controlled policy evaluation.
 
 These are telemetry-based admission controls, not a throughput guarantee.
-Standard releases support a single upstream; historical DP/PD image variants
-have their own topology requirements and are not interchangeable defaults.
+PIG forwards to one upstream. For a single SGLang prefill/decode pair behind
+one router, configure [both metrics endpoints](docs/ADVANCED.md#admission-policy).
+Both roles must report the same model. Decode supplies generation and running
+counts, prefill supplies prompt counters. Waiting includes decode allocation
+and transfer queues; overlapping prefill demand is not added twice. A missing
+or inconsistent half cannot refresh readiness. Without the prefill URL, a
+single disaggregated worker is not a valid SGLang upstream.
 
 PIG accepts both Prometheus counter declarations and
 OpenMetrics counter-family declarations with `_total` samples, as emitted by
