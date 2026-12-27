@@ -11,6 +11,7 @@ import (
 	"time"
 
 	coreadmission "github.com/Phala-Network/phala-inference-guard/internal/admission"
+	"github.com/Phala-Network/phala-inference-guard/internal/infra/prometheus"
 	"github.com/Phala-Network/phala-inference-guard/internal/observability/metrics"
 	runtimebackend "github.com/Phala-Network/phala-inference-guard/internal/runtime/backend"
 )
@@ -383,6 +384,14 @@ func (s *proxyServer) backendMetricsInput(
 const maximumBackendMetricsBytes = 16 * 1024 * 1024
 
 func (s *proxyServer) fetchBackendMetrics(ctx context.Context) ([]byte, int) {
+	if prefill := s.cfg.PredictivePrefillMetricsURL; prefill != "" {
+		client := &http.Client{Timeout: s.cfg.PredictiveMetricsRequestTimeout}
+		body, err := prometheus.FetchPDMetrics(ctx, client, s.cfg.PredictiveMetricsURL, prefill)
+		if err != nil {
+			return nil, backendMetricsErrorStatus(err)
+		}
+		return body, http.StatusOK
+	}
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, s.cfg.PredictiveMetricsURL, nil)
 	if err != nil {
 		return nil, http.StatusBadGateway

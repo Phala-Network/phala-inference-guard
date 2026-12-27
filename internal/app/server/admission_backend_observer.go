@@ -15,29 +15,31 @@ import (
 )
 
 type admissionBackendObserverConfig struct {
-	BackendKind     string
-	MetricsURL      string
-	RuntimeIdentity string
-	PollInterval    time.Duration
-	MaximumAge      time.Duration
-	RequestTimeout  time.Duration
-	Controller      *coreadmission.AdmissionController
-	Now             func() time.Time
+	BackendKind       string
+	MetricsURL        string
+	PrefillMetricsURL string
+	RuntimeIdentity   string
+	PollInterval      time.Duration
+	MaximumAge        time.Duration
+	RequestTimeout    time.Duration
+	Controller        *coreadmission.AdmissionController
+	Now               func() time.Time
 }
 
 type admissionBackendObserver struct {
-	pollMu          sync.Mutex
-	backendKind     string
-	metricsURL      string
-	runtimeIdentity string
-	pollInterval    time.Duration
-	maximumAge      time.Duration
-	controller      *coreadmission.AdmissionController
-	now             func() time.Time
-	client          *http.Client
-	cancel          context.CancelFunc
-	done            chan struct{}
-	closeOnce       sync.Once
+	pollMu            sync.Mutex
+	backendKind       string
+	metricsURL        string
+	prefillMetricsURL string
+	runtimeIdentity   string
+	pollInterval      time.Duration
+	maximumAge        time.Duration
+	controller        *coreadmission.AdmissionController
+	now               func() time.Time
+	client            *http.Client
+	cancel            context.CancelFunc
+	done              chan struct{}
+	closeOnce         sync.Once
 }
 
 type admissionSampleDisposition uint8
@@ -68,15 +70,16 @@ func newAdmissionBackendObserver(config admissionBackendObserverConfig) (*admiss
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.Proxy = nil
 	observer := &admissionBackendObserver{
-		backendKind:     backendKind,
-		metricsURL:      config.MetricsURL,
-		runtimeIdentity: identity,
-		pollInterval:    config.PollInterval,
-		maximumAge:      config.MaximumAge,
-		controller:      config.Controller,
-		now:             now,
-		client:          &http.Client{Timeout: config.RequestTimeout, Transport: transport},
-		done:            make(chan struct{}),
+		backendKind:       backendKind,
+		metricsURL:        config.MetricsURL,
+		prefillMetricsURL: config.PrefillMetricsURL,
+		runtimeIdentity:   identity,
+		pollInterval:      config.PollInterval,
+		maximumAge:        config.MaximumAge,
+		controller:        config.Controller,
+		now:               now,
+		client:            &http.Client{Timeout: config.RequestTimeout, Transport: transport},
+		done:              make(chan struct{}),
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	observer.cancel = cancel
@@ -109,7 +112,7 @@ func (o *admissionBackendObserver) poll(ctx context.Context) {
 	if !ok {
 		return
 	}
-	sample, err := prometheus.FetchSampleContext(ctx, o.client, o.metricsURL)
+	sample, err := prometheus.FetchObservation(ctx, o.client, o.metricsURL, o.prefillMetricsURL)
 	if err != nil {
 		return
 	}

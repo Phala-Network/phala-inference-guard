@@ -79,6 +79,7 @@ func loadPredictiveAdmissionConfig(cfg *Config) error {
 		return fmt.Errorf("PREDICTIVE_METRICS_REQUEST_TIMEOUT_MS must not exceed PREDICTIVE_STARTUP_PROBE_TIMEOUT_MS")
 	}
 	cfg.PredictiveMetricsURL = metricsURL
+	cfg.PredictivePrefillMetricsURL = strings.TrimSpace(env.String("PREDICTIVE_PREFILL_METRICS_URL", ""))
 	cfg.PredictiveScannerBodyBytes = defaultPredictiveScannerBodyBytes
 	cfg.PredictiveScannerConcurrency = defaultPredictiveScannerConcurrency
 	cfg.PredictiveStartupProbeTimeout = time.Duration(startupTimeoutMS) * time.Millisecond

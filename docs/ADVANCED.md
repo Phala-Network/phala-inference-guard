@@ -76,6 +76,7 @@ an already blocked downstream write. There is no short global `WriteTimeout`.
 | --- | --- | --- |
 | `PREDICTIVE_ADMISSION_MODE` | `enforce` | `shadow` or `enforce` |
 | `PREDICTIVE_METRICS_URL` | `${UPSTREAM_ORIGIN}/metrics` | One absolute HTTP URL |
+| `PREDICTIVE_PREFILL_METRICS_URL` | unset | Opt into one SGLang prefill/decode pair. Set a distinct prefill URL, use decode for `PREDICTIVE_METRICS_URL`, and set `PREDICTIVE_RUNNING_LIMIT` to the decode limit. `UPSTREAM` remains one router; its readiness must cover both workers. |
 | `PREDICTIVE_STARTUP_PROBE_TIMEOUT_MS` | `10000` | `1..300000`; per diagnostic attempt, not an overall startup deadline |
 | `PREDICTIVE_METRICS_REQUEST_TIMEOUT_MS` | `500` | `1..60000`, not above startup timeout |
 | `PREDICTIVE_OBSERVATION_POLL_INTERVAL_MS` | `500` | `1..60000` |

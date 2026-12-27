@@ -141,6 +141,29 @@ func TestValidationRequiresExactlyOneUpstream(t *testing.T) {
 	}
 }
 
+func TestPDRequiresTwoEndpointsAndDecodeLimit(t *testing.T) {
+	t.Setenv("PREDICTIVE_METRICS_URL", "http://decode/metrics")
+	t.Setenv("PREDICTIVE_PREFILL_METRICS_URL", "http://prefill/metrics")
+	t.Setenv("PREDICTIVE_RUNNING_LIMIT", "64")
+	cfg, err := Load()
+	if err != nil || cfg.PredictivePrefillMetricsURL != "http://prefill/metrics" {
+		t.Fatalf("invalid prefill endpoint: %v", err)
+	}
+	if err := Validate(cfg); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{"http://decode/metrics", "file:///metrics", "http://p/metrics?token=1"} {
+		cfg.PredictivePrefillMetricsURL = bad
+		if Validate(cfg) == nil {
+			t.Fatalf("accepted %q", bad)
+		}
+	}
+	cfg.PredictivePrefillMetricsURL = "http://prefill/metrics"
+	cfg.PredictiveRunningLimit = 0
+	if Validate(cfg) == nil {
+		t.Fatal("PD inferred running limit from prefill")
+	}
+}
 func TestProductionDefaultsNeedNoPredictiveComposeOverrides(t *testing.T) {
 	t.Setenv("UPSTREAM", "http://backend:8000/v1")
 	t.Setenv("PREDICTIVE_ADMISSION_MODE", "")

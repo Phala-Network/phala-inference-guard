@@ -16,27 +16,35 @@ func FetchSample(client *http.Client, metricsURL string) (telemetry.Sample, erro
 }
 
 func FetchSampleContext(ctx context.Context, client *http.Client, metricsURL string) (telemetry.Sample, error) {
+	body, err := fetchMetrics(ctx, client, metricsURL)
+	if err != nil {
+		return telemetry.Sample{}, err
+	}
+	return ParseSample(body), nil
+}
+
+func fetchMetrics(ctx context.Context, client *http.Client, metricsURL string) (string, error) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, metricsURL, nil)
 	if err != nil {
-		return telemetry.Sample{}, fmt.Errorf("%s: %w", metricsURL, err)
+		return "", fmt.Errorf("%s: %w", metricsURL, err)
 	}
 	response, err := client.Do(request)
 	if err != nil {
-		return telemetry.Sample{}, fmt.Errorf("%s: %w", metricsURL, err)
+		return "", fmt.Errorf("%s: %w", metricsURL, err)
 	}
 	body, readErr := io.ReadAll(io.LimitReader(response.Body, maximumMetricsBodyBytes+1))
 	closeErr := response.Body.Close()
 	if readErr != nil {
-		return telemetry.Sample{}, fmt.Errorf("%s: %w", metricsURL, readErr)
+		return "", fmt.Errorf("%s: %w", metricsURL, readErr)
 	}
 	if closeErr != nil {
-		return telemetry.Sample{}, fmt.Errorf("%s: %w", metricsURL, closeErr)
+		return "", fmt.Errorf("%s: %w", metricsURL, closeErr)
 	}
 	if len(body) > maximumMetricsBodyBytes {
-		return telemetry.Sample{}, fmt.Errorf("%s: metrics body exceeds %d bytes", metricsURL, maximumMetricsBodyBytes)
+		return "", fmt.Errorf("%s: metrics body exceeds %d bytes", metricsURL, maximumMetricsBodyBytes)
 	}
 	if response.StatusCode != http.StatusOK {
-		return telemetry.Sample{}, fmt.Errorf("%s: metrics status %d", metricsURL, response.StatusCode)
+		return "", fmt.Errorf("%s: metrics status %d", metricsURL, response.StatusCode)
 	}
-	return ParseSample(string(body)), nil
+	return string(body), nil
 }

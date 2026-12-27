@@ -24,7 +24,7 @@ var sglangAdmissionIdentityMetrics = []string{
 	"sglang:num_retracted_requests_total",
 }
 
-func parseSGLangSample(index metricIndex) telemetry.Sample {
+func parseSGLangSample(index metricIndex, role string) telemetry.Sample {
 	totalPriority := func(labels map[string]string) bool {
 		return labels["priority"] == ""
 	}
@@ -40,7 +40,7 @@ func parseSGLangSample(index metricIndex) telemetry.Sample {
 	observedEngine, allEnginesValid := index.uniqueLabelAcrossPresent(sglangAdmissionIdentityMetrics, "engine_type", false)
 	admissionDPRank, singleDPReplica := index.uniqueLabelAcrossPresent(sglangAdmissionIdentityMetrics, "dp_rank", true)
 	modelNameValid := staticModelValid && allModelsValid && modelName == observedModel &&
-		staticEngineValid && allEnginesValid && engineType == "unified" && engineType == observedEngine &&
+		staticEngineValid && allEnginesValid && engineType == role && engineType == observedEngine &&
 		singleDPReplica
 	running, runningValid := parseSGLangRequestGauge(index, "sglang:num_running_reqs", runningValue, runningPresent)
 	waiting, waitingValid := parseSGLangRequestGauge(index, "sglang:num_queue_reqs", waitingValue, waitingPresent)
@@ -94,11 +94,11 @@ func parseSGLangSample(index metricIndex) telemetry.Sample {
 		PrefillComputeValid: prefillComputeValid,
 	}
 	adaptSGLangKV(index, &sample)
-	adaptSGLangCache(index, modelName, admissionDPRank, &sample)
+	adaptSGLangCache(index, modelName, admissionDPRank, role, &sample)
 	return sample
 }
 
-func adaptSGLangCache(index metricIndex, modelName, admissionDPRank string, sample *telemetry.Sample) {
+func adaptSGLangCache(index metricIndex, modelName, admissionDPRank, role string, sample *telemetry.Sample) {
 	const metricName = "sglang:prefill_effective_tokens_total"
 	if sample == nil || modelName == "" || !index.declaredType(metricName, "counter") ||
 		!index.hasSamples(metricName) {
@@ -115,7 +115,7 @@ func adaptSGLangCache(index metricIndex, modelName, admissionDPRank string, samp
 	dpRankSet := false
 	for _, item := range index.samples[metricName] {
 		if !item.labelsValid || item.labels["model_name"] != modelName ||
-			item.labels["engine_type"] != "unified" || item.labels["priority"] != "" {
+			item.labels["engine_type"] != role || item.labels["priority"] != "" {
 			return
 		}
 		candidateDP := item.labels["dp_rank"]

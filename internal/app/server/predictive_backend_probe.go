@@ -16,10 +16,11 @@ import (
 )
 
 type predictiveBackendStartupProbeConfig struct {
-	MetricsURL     string
-	StartupTimeout time.Duration
-	RequestTimeout time.Duration
-	RetryInterval  time.Duration
+	MetricsURL        string
+	PrefillMetricsURL string
+	StartupTimeout    time.Duration
+	RequestTimeout    time.Duration
+	RetryInterval     time.Duration
 }
 
 type predictiveBackendStartup struct {
@@ -100,7 +101,7 @@ func probePredictiveBackendStartup(parent context.Context, config predictiveBack
 		if err := ctx.Err(); err != nil {
 			return predictiveBackendStartup{}, predictiveBackendStartupProbeError(err, lastValidationErr, lastFetchErr)
 		}
-		sample, fetchErr := prometheus.FetchSampleContext(ctx, client, config.MetricsURL)
+		sample, fetchErr := prometheus.FetchObservation(ctx, client, config.MetricsURL, config.PrefillMetricsURL)
 		if fetchErr == nil {
 			startup, validateErr := predictiveBackendStartupFromSample(sample, time.Now())
 			if validateErr == nil {
